@@ -70,3 +70,22 @@ test('le geste tactile sur le maillot conserve le défilement vertical', async (
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 30);
   await page.close();
 });
+
+test('les trois onglets maillot restent lisibles à l’état sélectionné', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#collection');
+  for(const name of ['Domicile','Extérieur','Third']){
+    const tab=page.getByRole('tab',{name});
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected','true');
+    const contrast=await tab.evaluate(el=>{
+      const luminance=rgb=>rgb.match(/\d+/g).slice(0,3)
+        .map(n=>Number(n)/255).map(n=>n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4)
+        .reduce((acc,n,i)=>acc+n*[.2126,.7152,.0722][i],0);
+      const style=getComputedStyle(el);
+      const [dark,light]=[luminance(style.color),luminance(style.backgroundColor)].sort((a,b)=>a-b);
+      return (light+.05)/(dark+.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+  }
+});

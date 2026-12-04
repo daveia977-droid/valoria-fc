@@ -128,7 +128,7 @@
   gap: 3px;
 }
 #collection .kit-tabs .kit-tab { border-radius: 3px; }
-#collection .kit-tabs .kit-tab[aria-selected="true"] { background: #432334; }
+#collection .kit-tabs .kit-tab[aria-selected="true"] { background: #432334; color: #f5e5ce; }
 #collection .kit-image-wrap {
   background: radial-gradient(ellipse at 50% 45%, #e8ba7619, transparent 70%);
 }
