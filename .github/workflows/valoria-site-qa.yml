@@ -1,0 +1,58 @@
+name: Valoria site QA
+
+on:
+  push:
+    branches: [valoria-premium-20261204]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: valoria-site-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.label }}
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows / Chrome
+            os: windows-latest
+            browser: chromium
+            channel: chrome
+          - label: Windows / Edge
+            os: windows-latest
+            browser: chromium
+            channel: msedge
+          - label: Linux / WebKit
+            os: ubuntu-latest
+            browser: webkit
+            channel: ""
+    env:
+      PW_BROWSER: ${{ matrix.browser }}
+      PW_CHANNEL: ${{ matrix.channel }}
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Préparer Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Installer les dépendances verrouillées
+        run: npm ci
+      - name: Installer WebKit
+        if: matrix.browser == 'webkit'
+        run: npx playwright install --with-deps webkit
+      - name: Compiler
+        run: npm run build
+      - name: Vérifier les parcours
+        run: npm test -- --workers=2
