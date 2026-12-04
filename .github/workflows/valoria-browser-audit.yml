@@ -1,4 +1,4 @@
-name: Audit Valoria FC - contre-audit final
+name: Audit Valoria FC - validation clavier et régression
 on:
   push:
     branches: [audit-valoria-2026-12-04]
@@ -89,7 +89,7 @@ jobs:
               await toggle.click();await expect(page.locator('html')).toHaveClass(/static-motion/);await toggle.click();await expect(page.locator('html')).not.toHaveClass(/static-motion/);
             });
             if(!mobile)await test('hover feedback stable hitbox and keyboard focus',async()=>{
-              const cart=page.locator('#shop-cart-open'),icon=cart.locator('svg');await cart.scrollIntoViewIfNeeded();const before=await cart.boundingBox();await cart.hover();await expect(icon).toHaveCSS('translate','0px -2px');assert.deepEqual(await cart.boundingBox(),before);await page.mouse.move(0,0);await cart.focus();await expect.poll(()=>cart.evaluate(el=>{const s=getComputedStyle(el);return s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2;})).toBe(true);await page.keyboard.press('Enter');await expect(page.locator('#shop-cart-dialog')).toBeVisible();await page.keyboard.press('Escape');
+              const cart=page.locator('#shop-cart-open'),icon=cart.locator('svg');await cart.scrollIntoViewIfNeeded();const before=await cart.boundingBox();await cart.hover();await expect(icon).toHaveCSS('translate','0px -2px');assert.deepEqual(await cart.boundingBox(),before);await page.mouse.move(0,0);await cart.focus();await page.keyboard.press('Shift+Tab');await page.keyboard.press('Tab');await expect(cart).toBeFocused();await expect.poll(()=>cart.evaluate(el=>{const s=getComputedStyle(el);return s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2;})).toBe(true);await page.keyboard.press('Enter');await expect(page.locator('#shop-cart-dialog')).toBeVisible();await page.keyboard.press('Escape');
             });
             if(mobile)await test('normal touch motion gallery rapid navigation 1 to 5 to 1',async()=>{await page.locator('#campagne').scrollIntoViewIfNeeded();for(let i=0;i<4;i++)await page.locator('#campaign-v8-next').tap();await expect(page.locator('#campaign-v8-current')).toHaveText('05');for(let i=0;i<4;i++)await page.locator('#campaign-v8-prev').tap();await expect(page.locator('#campaign-v8-current')).toHaveText('01');});
             await test('reduced motion preference respected',async()=>{await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('html')).toHaveClass(/static-motion/);if(!mobile){const cart=page.locator('#shop-cart-open');await cart.hover();await expect(cart.locator('svg')).toHaveCSS('translate','none')}await page.emulateMedia({reducedMotion:'no-preference'});});
