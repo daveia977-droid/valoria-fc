@@ -1,0 +1,40 @@
+/* Vitrine only. Motion.dev's hover/press pattern with native CSS:
+   animate feedback, not hitboxes, and leave the academic page untouched. */
+:is(.match-feature-cta,.shop-cart-open,.shop-primary-action):not(:disabled) {
+  box-shadow: inset 0 1px 0 #fff6db4d, 0 3px 8px #12060f35;
+}
+
+:is(.menu-toggle,.fixture-controls button,.campaign-v8-controls button,.kit-tab,.match-feature-cta,.shop-filter,.shop-product-view,.shop-cart-open,.shop-primary-action):not(:disabled):active {
+  box-shadow: inset 0 0 0 2px #d8b278b5, inset 0 -3px 0 #10070f30;
+}
+
+:is(.menu-toggle,.fixture-controls button,.campaign-v8-controls button,.kit-tab,.match-feature-cta,.shop-filter,.shop-product-view,.shop-cart-open,.shop-primary-action):focus-visible {
+  outline: 2px solid #f4d39c;
+  box-shadow: 0 0 0 5px #1c1118;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.static-motion) :is(.shop-cart-open,.menu-toggle,.fixture-controls button,.campaign-v8-controls button) > .ui-icon {
+    transition: translate .18s cubic-bezier(.2,.8,.2,1), scale .14s cubic-bezier(.2,.8,.2,1);
+  }
+
+  html:not(.static-motion) :is(.shop-cart-open,.menu-toggle,.fixture-controls button,.campaign-v8-controls button):not(:disabled):active > .ui-icon {
+    scale: .88;
+  }
+
+  html:not(.static-motion) :is(.shop-cart-open,.menu-toggle):focus-visible > .ui-icon {
+    translate: 0 -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.static-motion) :is(.shop-cart-open,.menu-toggle):hover > .ui-icon {
+      translate: 0 -2px;
+    }
+  }
+}
+
+html.static-motion :is(.match-feature-cta,.shop-product-view) > .ui-icon {
+  transform: none !important;
+  transition: none !important;
+}

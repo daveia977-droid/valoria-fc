@@ -29,7 +29,7 @@ test('V8.2 — supporter metric and disclosure in privacy',async ({page})=>{
 test('V8.2 — hero motion scoped only to the scene',async ({page})=>{
  await page.goto('/');
  await page.evaluate(()=>window.scrollTo(0,Math.max(100,innerHeight/2)));
- await expect.poll(async()=>page.locator('.scene').evaluate(el=>el.style.getPropertyValue('--p'))).not.toBe('');
+ await expect.poll(()=>page.locator('.scene').evaluate(el=>Number(el.style.getPropertyValue('--p')))).toBeGreaterThan(0);
  const values=await page.evaluate(()=>({scene:document.querySelector('.scene').style.getPropertyValue('--p'),root:document.documentElement.style.getPropertyValue('--p')}));
  expect(Number(values.scene)).toBeGreaterThan(0);
  expect(values.root).toBe('');

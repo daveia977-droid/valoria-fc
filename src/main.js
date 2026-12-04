@@ -1,5 +1,6 @@
 import './clean-url.js';
 import './style.css';
+import './showcase-motion.css';
 import './hero-motion.js';
 import { initCollection } from './collection.js';
 import { initMatchday } from './matchday.js';

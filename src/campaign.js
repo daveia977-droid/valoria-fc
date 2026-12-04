@@ -12,6 +12,7 @@ export function initCampaign() {
   const next = section.querySelector('#campaign-v8-next');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let activeIndex = -1;
+  let requestedIndex = null;
   let frame = 0;
 
   function indexFromScroll() {
@@ -24,14 +25,28 @@ export function initCampaign() {
     return nearest;
   }
 
+  function updateControls(index) {
+    previous.disabled = index === 0;
+    next.disabled = index === cards.length - 1;
+  }
+
+  function scrollTarget(index) {
+    const left = cards[index].getBoundingClientRect().left
+      - rail.getBoundingClientRect().left + rail.scrollLeft - 20;
+    return Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, left));
+  }
+
   function sync() {
     frame = 0;
     const index = indexFromScroll();
-    if (index === activeIndex) return;
-    activeIndex = index;
-    counter.textContent = String(index + 1).padStart(2, '0');
-    previous.disabled = index === 0;
-    next.disabled = index === cards.length - 1;
+    if (index !== activeIndex) {
+      activeIndex = index;
+      counter.textContent = String(index + 1).padStart(2, '0');
+    }
+    if (requestedIndex !== null && Math.abs(rail.scrollLeft - scrollTarget(requestedIndex)) < 2) {
+      requestedIndex = null;
+    }
+    updateControls(requestedIndex ?? index);
   }
 
   function schedule() {
@@ -39,25 +54,34 @@ export function initCampaign() {
   }
 
   function move(step) {
-    const nextIndex = Math.max(0, Math.min(cards.length - 1, activeIndex + step));
-    const left = cards[nextIndex].getBoundingClientRect().left
-      - rail.getBoundingClientRect().left + rail.scrollLeft - 20;
+    // Repeated clicks advance from the last destination, not the current
+    // animation frame. Keep the counter tied to the visible card.
+    const from = requestedIndex ?? indexFromScroll();
+    const destination = Math.max(0, Math.min(cards.length - 1, from + step));
+    if (destination === from) return;
+    requestedIndex = destination;
+    updateControls(destination);
     const pause = document.documentElement.classList.contains('static-motion');
-    rail.scrollTo({ left, behavior: reduced.matches || pause ? 'instant' : 'smooth' });
-    // Set the count immediately for assistive technology; scroll-snap remains native.
-    activeIndex = -1;
+    rail.scrollTo({ left: scrollTarget(destination), behavior: reduced.matches || pause ? 'instant' : 'smooth' });
+    schedule();
+  }
+
+  function releaseRequest() {
+    requestedIndex = null;
     schedule();
   }
 
   previous.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
   rail.addEventListener('scroll', schedule, { passive: true });
+  rail.addEventListener('pointerdown', releaseRequest, { passive: true });
+  rail.addEventListener('wheel', releaseRequest, { passive: true });
   rail.addEventListener('keydown', event => {
     if (event.target !== rail || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     move(event.key === 'ArrowLeft' ? -1 : 1);
   });
-  addEventListener('resize', schedule, { passive: true });
+  addEventListener('resize', releaseRequest, { passive: true });
 
   // The gallery is functional and visible without animation or JavaScript.
   if ('IntersectionObserver' in window) {

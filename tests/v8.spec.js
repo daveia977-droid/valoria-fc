@@ -117,7 +117,7 @@ test('V8.1 — mobile gallery remains visible without JS, user-supplied photo or
    '/assets/campaign/studio-femme-v8.webp',
    '/assets/campaign/studio-homme-v8.webp',
    '/assets/campaign/street-duo-v8.webp',
-   'https://d2ol7oe51mr4n9.cloudfront.net/user_3MU2YkLzO9ZeuERIymS9UYipWBe/56c4ef88-5394-4838-84fb-640d72f73ad3.jpg',
+   '/assets/campaign/street-exterieur-v84.webp',
   ]);
   expect(await cards.first().evaluate(c=>c.getBoundingClientRect().height)).toBeGreaterThan(330);
   await context.close();
@@ -145,9 +145,13 @@ test('V8.4 — fifth street portrait is appended and navigation reaches it',asyn
   await page.goto('/#campagne');
   const cards=page.locator('.campaign-v8-card');
   await expect(cards).toHaveCount(5);
-  await expect(cards.nth(4).locator('img')).toHaveAttribute('src', 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MU2YkLzO9ZeuERIymS9UYipWBe/56c4ef88-5394-4838-84fb-640d72f73ad3.jpg');
+  await expect(cards.nth(4).locator('img')).toHaveAttribute('src', '/assets/campaign/street-exterieur-v84.webp');
   await expect(cards.nth(4)).toContainText('Street · Extérieur');
   for (let i=0;i<4;i++) await page.locator('#campaign-v8-next').click();
   await expect(page.locator('#campaign-v8-current')).toHaveText('05');
   await expect(page.locator('#campaign-v8-next')).toBeDisabled();
+  await expect.poll(()=>cards.nth(4).locator('img').evaluate(img=>img.naturalWidth)).toBe(1237);
+  for (let i=0;i<4;i++) await page.locator('#campaign-v8-prev').click();
+  await expect(page.locator('#campaign-v8-current')).toHaveText('01');
+  await expect(page.locator('#campaign-v8-prev')).toBeDisabled();
 });
