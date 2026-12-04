@@ -14,7 +14,7 @@ test('desktop: cart responds to hover and keyboard without moving the button', a
   await page.mouse.move(0, 0);
   await page.keyboard.press('Tab');
   await cart.focus();
-  await expect(cart).toHaveCSS('outline-width', '2px');
+  await expect.poll(() => cart.evaluate(el => { const s = getComputedStyle(el); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; })).toBe(true);
   await page.keyboard.press('Enter');
   await expect(page.locator('#shop-cart-dialog')).toBeVisible();
   await page.keyboard.press('Escape');

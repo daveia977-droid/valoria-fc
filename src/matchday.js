@@ -32,7 +32,7 @@ function fixtureCard(game, index, featuredId) {
   const away = '<span class="fixture-team">' + opponentBadge(game) + '<span>' + game.rival + '</span></span>';
   return '<li class="fixture-slide"><button type="button" class="fixture-card ' + result +
     (game.id === featuredId ? ' is-next' : '') +
-    '" data-fixture="' + game.id + '" aria-label="Journée ' + (index + 1) + ' : ' + (game.atHome ? 'VALORIA FC contre ' + game.rival : game.rival + ' contre VALORIA FC') + ', ' + recent + ', ' + scoreboardText(game) + '">' +
+    '" data-fixture="' + game.id + '">' +
     '<span class="fixture-top"><span>JOURNÉE ' + String(index + 1).padStart(2, '0') + '</span><span class="fixture-status">' + statusText(game) + '</span></span>' +
     '<span class="fixture-date">' + shortDate(game) + '</span>' +
     '<span class="fixture-clubs">' + (game.atHome ? home : away) +
