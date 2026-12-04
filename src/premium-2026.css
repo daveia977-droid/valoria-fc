@@ -111,3 +111,52 @@
   .match-spotlight, .shop-product, .campaign-v8-card { transition: none; }
   .organisation-actions a:hover .ui-icon { transform: none !important; }
 }
+
+/* One visual rhythm shared by the existing club, match and collection views. */
+.club-story .club-story-lead {
+  margin-bottom: 20px;
+  padding-left: 16px;
+  border-left: 2px solid #d5aa73;
+}
+#organisation .organisation-actions { margin-top: 21px; }
+#organisation .organisation-guide { margin-bottom: 0; }
+#collection .kit-tabs {
+  background: #1d1118;
+  border: 1px solid #cfaa685d;
+  border-radius: 6px;
+  padding: 3px;
+  gap: 3px;
+}
+#collection .kit-tabs .kit-tab { border-radius: 3px; }
+#collection .kit-tabs .kit-tab[aria-selected="true"] { background: #432334; }
+#collection .kit-image-wrap {
+  background: radial-gradient(ellipse at 50% 45%, #e8ba7619, transparent 70%);
+}
+#collection #kit-panel > .kit-image-wrap::after {
+  content: '';
+  position: absolute;
+  inset: auto 17% 2%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e1b77961, transparent);
+  pointer-events: none;
+}
+#matchs .match-spotlight { border-top: 2px solid #d9b17b; }
+#matchs .match-countdown-bar {
+  border-inline: 1px solid #d3a66d46;
+  border-bottom: 1px solid #d3a66d46;
+}
+#boutique .shop-product { border-radius: 7px; }
+#boutique .shop-product-copy { gap: 8px; }
+#boutique .shop-product-category { color: #795141; }
+#boutique .shop-product-view { min-height: 44px; }
+#boutique .shop-product-view:focus-visible { outline-color: #6a2a3e; outline-offset: 3px; }
+html.static-motion .organisation-actions .ui-icon { transform: none !important; transition: none; }
+
+/* Avoid inheriting the older two-column editorial link placement on touch layouts. */
+#organisation { scroll-margin-top: 0; }
+#organisation .organisation-actions { grid-template-columns: minmax(0, 1fr); }
+#organisation .organisation-actions > * { grid-column: 1; grid-row: auto; }
+.site-header[data-scrolled="true"] { background: #130d13; backdrop-filter: none; }
+@media (max-width: 560px) {
+  #organisation { padding-block-start: 58px; }
+}

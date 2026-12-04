@@ -43,14 +43,13 @@ test("navigation, collection accessible et brouillon local", async ({
 });
 
 test("mouvement visible, pause et préférences système", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const position = () =>
     page
       .locator(".crest-reveal")
       .evaluate((el) => getComputedStyle(el).transform);
   const first = await position();
-  await page.waitForTimeout(250);
-  expect(await position()).not.toBe(first);
+  await expect.poll(position).not.toBe(first);
   await page
     .getByRole("button", { name: "Mettre en pause les animations" })
     .click();

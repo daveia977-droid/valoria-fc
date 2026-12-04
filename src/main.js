@@ -43,6 +43,7 @@ document.querySelector('#contact-form').addEventListener('submit', event => {
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const chapters = [...document.querySelectorAll('.chapter')];
+const header = document.querySelector('.site-header');
 const nav = [...document.querySelectorAll('.desktop-nav a')];
 let highlightedNavigation = null;
 const navigationStops = [...document.querySelectorAll('#club, #competitions, #matchs, #esgci-cup, #collection, #campagne, #boutique, #supporters, #organisation')];
@@ -53,6 +54,8 @@ chapters.forEach(chapter => visibility.observe(chapter));
 let frame = 0;
 function render() {
   frame = 0;
+  const scrolled = String(scrollY > 100);
+  if (header.dataset.scrolled !== scrolled) header.dataset.scrolled = scrolled;
   const rectangles = chapters.map(chapter => chapter.getBoundingClientRect());
   let active = '#club';
   chapters.forEach((chapter, i) => {

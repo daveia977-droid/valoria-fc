@@ -62,3 +62,29 @@ test('accès public PDF et retour au chapitre Organisation', async ({page}) => {
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#organisation$/);
 });
+
+test('menu et diagnostic avec le profil iPhone 15 Pro Max', async ({browser, baseURL, playwright}) => {
+  const page=await browser.newPage({...playwright.devices['iPhone 15 Pro Max'],baseURL,reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Menu'}).tap();
+  await page.getByRole('link',{name:'Organisation',exact:true}).tap();
+  await expect(page).toHaveURL(/#organisation$/);
+  const pdf=page.locator('.organisation-dossier-pdf');
+  const first=await page.locator('.organisation-dossier').boundingBox(), second=await pdf.boundingBox();
+  expect(Math.abs(first.x-second.x)).toBeLessThan(1);
+  expect(Math.abs(first.width-second.width)).toBeLessThan(1);
+  expect(second.y).toBeGreaterThan(first.y+first.height);
+  for (const selector of ['.organisation-dossier','.organisation-dossier-pdf']) {
+    const link=page.locator(selector);
+    const dimensions=await link.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,overflow:document.documentElement.scrollWidth>innerWidth}));
+    expect(dimensions.width).toBeGreaterThan(200);
+    expect(dimensions.height).toBeGreaterThanOrEqual(44);
+    expect(dimensions.overflow).toBe(false);
+  }
+  await page.getByRole('link',{name:'Consulter le diagnostic'}).tap();
+  await expect(page.locator('#structure')).toBeVisible();
+  expect(errors).toEqual([]);
+  await page.close();
+});

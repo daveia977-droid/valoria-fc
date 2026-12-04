@@ -57,7 +57,8 @@ test('sélection rapide et clavier, sans état d’animation périmé', async ({
   await expect(page.locator('#kit-panel')).toHaveAttribute('aria-labelledby', 'kit-tab-0');
 });
 
-test('le geste tactile sur le maillot conserve le défilement vertical', async ({ browser, baseURL }) => {
+test('le geste tactile sur le maillot conserve le défilement vertical', async ({ browser, browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Le geste virtuel envoie des événements exclusifs à CDP ; WebKit est couvert par le parcours tactile.');
   const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true });
   await page.goto('/'); await page.locator('#kit-panel').scrollIntoViewIfNeeded();
   const box = await page.locator('.kit-viewport').boundingBox(), before = await page.evaluate(() => scrollY);

@@ -84,13 +84,19 @@ test("défilement réversible : le blason et les textes retrouvent leur pose", a
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await page.waitForTimeout(1700);
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => page.locator(".scene").getAttribute("data-progress")).not.toBeNull();
     const scroll = async (top) => {
       await page.evaluate(
         (y) => scrollTo({ top: y, behavior: "instant" }),
         top,
       );
-      await page.waitForTimeout(100);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(top, 0);
+      const expected = await page.locator('.story').evaluate((el, y) => {
+        const height = el.offsetHeight - el.querySelector('.scene').offsetHeight;
+        return Math.max(0, Math.min(1, y / Math.max(1, height)));
+      }, top);
+      await expect.poll(async () => Number(await page.locator(".scene").getAttribute("data-progress"))).toBeCloseTo(expected, 3);
     };
     const crest = () =>
       page
@@ -104,7 +110,7 @@ test("défilement réversible : le blason et les textes retrouvent leur pose", a
     expect(await crest()).toBe(initial);
     await scroll(0);
     const original = await crest();
-    await scroll((await page.locator('.story').evaluate(el => el.offsetHeight)) - 900);
+    await scroll(await page.locator('.story').evaluate(el => el.offsetHeight - el.querySelector('.scene').offsetHeight));
     await expect(page.locator('.identity')).toHaveAttribute('aria-hidden', 'false');
     expect(await page.locator('.identity').evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
     await scroll(0);
