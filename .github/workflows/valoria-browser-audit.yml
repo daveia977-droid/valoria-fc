@@ -1,11 +1,11 @@
-name: Audit Valoria FC
+name: Audit Valoria FC - motion and accessibility
 on:
   push:
     branches: [audit-valoria-2026-12-04]
 permissions:
   contents: read
 jobs:
-  public-browser-check:
+  visual-audit:
     strategy:
       fail-fast: false
       matrix:
@@ -31,38 +31,49 @@ jobs:
         run: npx playwright install --with-deps chromium
       - if: matrix.browser == 'webkit'
         run: npx playwright install webkit
-      - name: Test production navigation and interactions
+      - name: Test visual interactions and accessibility
         shell: bash
         run: |
           node --input-type=module <<'JS'
           import { chromium, webkit, devices, expect } from '@playwright/test';
+          import {createRequire} from 'node:module';
           import assert from 'node:assert/strict';
-          const mode = process.env.AUDIT_BROWSER;
-          const mobile = mode === 'webkit';
-          const browser = mobile ? await webkit.launch() : await chromium.launch(mode === 'chromium' ? {} : {channel:mode});
-          const baseURL = 'https://valoria-fc.vercel.app';
-          let failures = 0;
-          try {
-            for(const view of (mobile ? [430,375] : [1440,768,430,320])) {
-              const context = await browser.newContext({baseURL,...(mobile ? (devices['iPhone 15 Pro Max'] ?? {isMobile:true,hasTouch:true,deviceScaleFactor:3}) : {}),viewport:{width:view,height:view<500?932:900},reducedMotion:'reduce'});
-              const page = await context.newPage();
-              const errors=[];
-              page.on('pageerror', e=>errors.push(e.message));
-              const test=async(name,fn)=>{try {await fn();console.log('PASS',mode,view,name)}catch(e){failures++;console.log('FAIL',mode,view,name,String(e).slice(0,800));}};
-              await test('home and version',async()=>{const r=await page.goto('/',{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);await expect(page.locator('h1')).toContainText('VALORIA FC'); const v=await (await page.request.get('/version.json')).json(); console.log('VERSION',v.commit);assert.equal(v.project,'VALORIA FC')});
-              await test('no document overflow',async()=>{assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))});
-              await test('calendars and ranking populated',async()=>{await expect(page.locator('#fixture-list li').first()).toBeVisible();await expect(page.locator('#cup-table-body tr').first()).toBeVisible();});
-              if(view<=430) await test('mobile menu',async()=>{await page.locator('#menu-open').click();await expect(page.locator('#mobile-menu')).toBeVisible();await page.locator('#mobile-menu a[href="#campagne"]').click();await expect(page.locator('#mobile-menu')).not.toBeVisible();});
-              if(view<=430) await test('gallery next',async()=>{await expect(page.locator('.campaign-v8-card')).toHaveCount(5);await page.locator('#campaign-v8-next').click();await expect(page.locator('#campaign-v8-current')).toHaveText('02');await page.locator('#campaign-v8-prev').click();await expect(page.locator('#campaign-v8-current')).toHaveText('01');});
-              await test('shirt tab and shop cart',async()=>{await page.locator('#kit-tab-1').click();await expect(page.locator('#kit-name')).toHaveText('Extérieur');await expect(page.locator('#shop-products .shop-product')).toHaveCount(8);await page.locator('.shop-product-view').first().click();await expect(page.locator('#shop-product-dialog')).toBeVisible();await page.locator('#shop-detail-add').click();await expect(page.locator('#shop-cart-dialog')).toBeVisible();await expect(page.locator('#shop-cart-count')).toHaveText('1');await page.locator('#shop-checkout-submit').click();await expect(page.locator('#shop-confirm-dialog')).toBeVisible();await page.locator('#shop-confirm-ok').click();});
-              await test('ticket dialog and simulated price',async()=>{await page.locator('#featured-open').click();await expect(page.locator('#match-dialog')).toBeVisible();if(await page.locator('#ticket-form').isVisible()){await page.locator('#ticket-tribune').selectOption('A');await page.locator('#ticket-quantity').selectOption('2');await expect(page.locator('#ticket-total-label')).toContainText('220');await page.locator('#ticket-form button[type=submit]').click();await expect(page.locator('#ticket-confirmation')).toBeVisible();await page.locator('#ticket-ok').click();}else{throw new Error('No current ticket available on featured match; purchase not tested');}});
-              await test('organigram',async()=>{await page.locator('[data-person="yvan"]').click();await expect(page.locator('#person-dialog')).toBeVisible();await expect(page.locator('#person-name')).toContainText('Yvan');await page.locator('#person-dialog [data-close]').click();});
-              await test('diagnostic and anchors',async()=>{const r=await page.goto('/management.html');assert.equal(r.status(),200);await expect(page.locator('#actions')).toContainText('20 h initiales');await expect(page.locator('#finances')).toContainText('2 850');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.ok(await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].every(a=>document.getElementById(a.hash.slice(1)))));});
-              await test('JavaScript errors',async()=>assert.deepEqual(errors,[]));
-              console.log('NAV_TIMING',JSON.stringify(await page.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return t?{dcl:Math.round(t.domContentLoadedEventEnd),load:Math.round(t.loadEventEnd)}:{}})));
-              await context.close();
+          const require=createRequire(import.meta.url);
+          const mode=process.env.AUDIT_BROWSER, mobile=mode==='webkit';
+          const browser=mobile?await webkit.launch():await chromium.launch(mode==='chromium'?{}:{channel:mode});
+          const baseURL='https://valoria-fc.vercel.app';
+          let failures=0;
+          const test=async(name,fn)=>{try{await fn();console.log('PASS2',mode,name)}catch(e){failures++;console.log('FAIL2',mode,name,String(e).slice(0,1000));}};
+          const context=await browser.newContext({baseURL,...(mobile?(devices['iPhone 15 Pro Max']??{isMobile:true,hasTouch:true,deviceScaleFactor:3}):{}),viewport:{width:mobile?430:1440,height:mobile?932:900},reducedMotion:'no-preference'});
+          const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+          try{
+            await page.goto('/',{waitUntil:'domcontentloaded'});
+            console.log('VERSION',await (await page.request.get('/version.json')).json());
+            await test('normal motion enabled and manual pause works',async()=>{
+              const toggle=page.locator('#pause');await expect(toggle).toBeEnabled();await expect(page.locator('html')).not.toHaveClass(/static-motion/);
+              await toggle.click();await expect(page.locator('html')).toHaveClass(/static-motion/);await toggle.click();await expect(page.locator('html')).not.toHaveClass(/static-motion/);
+            });
+            if(!mobile)await test('hover feedback stable hitbox and keyboard focus',async()=>{
+              const cart=page.locator('#shop-cart-open'),icon=cart.locator('svg');await cart.scrollIntoViewIfNeeded();const before=await cart.boundingBox();await cart.hover();await expect(icon).toHaveCSS('translate','0px -2px');assert.deepEqual(await cart.boundingBox(),before);await page.mouse.move(0,0);await cart.focus();await expect(cart).toHaveCSS('outline-width','2px');await page.keyboard.press('Enter');await expect(page.locator('#shop-cart-dialog')).toBeVisible();await page.keyboard.press('Escape');
+            });
+            if(mobile)await test('normal touch motion gallery rapid navigation 1 to 5 to 1',async()=>{await page.locator('#campagne').scrollIntoViewIfNeeded();for(let i=0;i<4;i++)await page.locator('#campaign-v8-next').tap();await expect(page.locator('#campaign-v8-current')).toHaveText('05');for(let i=0;i<4;i++)await page.locator('#campaign-v8-prev').tap();await expect(page.locator('#campaign-v8-current')).toHaveText('01');});
+            await test('reduced motion preference respected',async()=>{await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('html')).toHaveClass(/static-motion/);if(!mobile){const cart=page.locator('#shop-cart-open');await cart.hover();await expect(cart.locator('svg')).toHaveCSS('translate','none')}await page.emulateMedia({reducedMotion:'no-preference'});});
+            await test('all image elements loaded',async()=>{await page.locator('img').evaluateAll(imgs=>imgs.forEach(img=>img.loading='eager'));await expect.poll(async()=>await page.locator('img').evaluateAll(imgs=>imgs.filter(img=>!img.complete||img.naturalWidth===0).map(img=>img.getAttribute('src'))),{timeout:25000}).toEqual([]);console.log('IMAGE_COUNT',await page.locator('img').count());});
+            await test('scores and cup points arithmetic',async()=>{await expect(page.locator('#fixture-list .fixture-card')).toHaveCount(8);const rows=await page.locator('#cup-table-body tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells).map(c=>c.textContent.trim())));assert.equal(rows.length,6);let totalFor=0,totalGames=0,totalWins=0,totalLosses=0;for(let i=0;i<rows.length;i++){const [pos,team,mj,g,n,p,diff,pts]=rows[i];assert.equal(+mj,+g + +n + +p);assert.equal(+pts,3*+g + +n);assert.equal(+pos,i+1);if(i)assert.ok(+rows[i-1][7]>+pts||(+rows[i-1][7]===+pts&&+rows[i-1][6]>=+diff));totalFor+=+diff;totalGames+=+mj;totalWins+=+g;totalLosses+=+p}assert.equal(totalFor,0);assert.equal(totalWins,totalLosses);assert.equal(totalGames,30);console.log('CUP_ROWS',JSON.stringify(rows));});
+            await test('legal links reachable',async()=>{for(const path of ['/mentions-legales.html','/confidentialite.html','/cgu.html'])assert.equal((await page.request.get(path)).status(),200);});
+            await page.locator('#organisation').scrollIntoViewIfNeeded();
+            if(mode==='chromium'||mode==='webkit'){const shot=await page.screenshot({type:'jpeg',quality:45,scale:'css'});const b64=shot.toString('base64');for(let i=0;i<b64.length;i+=4000)console.log('SHOT_AFTER '+i+' '+b64.slice(i,i+4000));}
+            const axePath=require.resolve('axe-core/axe.min.js');
+            for(const path of ['/','/management.html']){
+              await page.goto(path,{waitUntil:'domcontentloaded'});await page.addScriptTag({path:axePath});
+              const result=await page.evaluate(async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return {violations:r.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target).slice(0,12)})),passes:r.passes.length,incomplete:r.incomplete.length};});
+              console.log('AXE_RESULT',mode,path,JSON.stringify(result));
             }
-          } finally {await browser.close();}
-          console.log('AUDIT_FAILURES',failures);
-          if(failures) process.exitCode=1;
+            await test('no JS exceptions',async()=>assert.deepEqual(errors,[]));
+            console.log('PERF_RESOURCES',JSON.stringify(await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];const r=performance.getEntriesByType('resource');return{page:location.pathname,dcl:Math.round(n.domContentLoadedEventEnd),load:Math.round(n.loadEventEnd),resources:r.length,transferBytes:r.reduce((s,x)=>s+x.transferSize,0)}})));
+            if(mode==='chromium'){
+              const before=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});try{const response=await before.goto('https://valoria-1dvrjw1be-roy-team4.vercel.app/#organisation',{waitUntil:'domcontentloaded',timeout:15000});if(response?.status()===200&&await before.locator('#organisation').count()){await before.locator('#organisation').scrollIntoViewIfNeeded();const b64=(await before.screenshot({type:'jpeg',quality:45,scale:'css'})).toString('base64');for(let i=0;i<b64.length;i+=4000)console.log('SHOT_BEFORE '+i+' '+b64.slice(i,i+4000));}else console.log('BEFORE_UNAVAILABLE',response?.status());}catch(e){console.log('BEFORE_UNAVAILABLE',String(e))}await before.close();
+            }
+          }finally{await browser.close()}
+          console.log('AUDIT_FAILURES2',failures);if(failures)process.exitCode=1;
           JS
