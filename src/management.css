@@ -1,1 +1,23 @@
 .management-main{width:min(1000px,calc(100% - 48px))}.management-main h1{font-size:clamp(48px,8vw,100px)}.management-main section{scroll-margin-top:24px}.management-main .management-nav{gap:8px 20px;margin:28px 0 0}.management-nav a{min-height:44px}.management-facts,.management-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#d8b27836;margin:24px 0}.management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.management-facts>div,.management-grid>article{background:#100c10;padding:20px;min-width:0}.management-facts strong{display:block;font:600 clamp(26px,4vw,42px)/1.1 'Cormorant Garamond',Georgia,serif;color:var(--gold)}.management-facts span{font-size:12px;line-height:1.5;color:var(--muted);display:block;margin-top:8px}.management-grid h3{font-size:15px;color:var(--cream);margin-bottom:7px}.management-grid p{font-size:14px;line-height:1.65}.management-actions{padding-left:22px}.management-actions li{padding:7px 0}.management-main a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}@media(max-width:600px){.management-main{width:calc(100% - 28px)}.management-facts,.management-grid{grid-template-columns:1fr}.management-facts>div,.management-grid>article{padding:16px}.management-main h1{font-size:clamp(45px,12vw,65px)}}
+/* Back is navigation, styled as a button without changing link semantics. */
+.legal-header .diagnostic-return {
+  border: 1px solid #d5ad78a0;
+  color: #f7e7d2;
+  background: #29141c;
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 8px clamp(8px, 1.6vw, 18px);
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.diagnostic-return .ui-icon { flex: 0 0 18px; transition: transform 160ms ease-out; }
+.legal-header .diagnostic-return:focus-visible { outline: 2px solid #f3d09e; outline-offset: 4px; }
+.legal-header .diagnostic-return:active { background: #4a2333; }
+@media (hover: hover) and (pointer: fine) {
+  .legal-header .diagnostic-return:hover { background: #4a2333; border-color: #f3d09e; }
+  .diagnostic-return:hover .ui-icon { transform: translateX(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legal-header .diagnostic-return, .diagnostic-return .ui-icon { transition: none; }
+  .diagnostic-return:hover .ui-icon { transform: none; }
+}

@@ -2,8 +2,7 @@ import { test, expect } from '@playwright/test';
 test('diagnostic accessible, cinq axes et recommandations',async({page})=>{
 await page.goto('/');
 const link=page.locator('.organisation-dossier');
-await expect(link).toContainText('Dossier académique · Partie 01');
-await expect(link).toContainText('Consulter le diagnostic de management');
+await expect(link).toHaveAccessibleName('Consulter le diagnostic');
 await expect(link).toBeVisible();
 await link.click();
 await expect(page).toHaveURL(/management\.html$/);
@@ -31,3 +30,35 @@ for (const path of ['/', '/management.html', '/mentions-legales.html', '/confide
     await expect.poll(()=>new URL(page.url()).search).toBe('?source=direct&lang=fr');
   });
 }
+
+test('organisation juste après l’histoire et deuxième entrée sur bureau et mobile', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('#club + #organisation')).toHaveCount(1);
+  await expect(page.locator('.desktop-nav a').nth(1)).toHaveText('Organisation');
+  await page.setViewportSize({width: 390, height: 844});
+  await page.getByRole('button', {name:'Menu'}).click();
+  await expect(page.locator('#mobile-menu nav a').nth(1)).toHaveText('Organisation');
+  await page.locator('#mobile-menu nav a').nth(1).click();
+  await expect(page).toHaveURL(/#organisation$/);
+  await expect(page.locator('#mobile-menu')).not.toBeVisible();
+  await page.locator('#organisation button[data-person="messi"]').click();
+  await expect(page.locator('#person-dialog')).toBeVisible();
+});
+
+test('accès public PDF et retour au chapitre Organisation', async ({page}) => {
+  await page.goto('/#organisation');
+  const pdf=page.getByRole('link',{name:'Télécharger le dossier PDF'});
+  await expect(pdf).toHaveAttribute('download','');
+  const [download]=await Promise.all([page.waitForEvent('download'),pdf.click()]);
+  expect(download.suggestedFilename()).toBe('Valoria_FC_Dossier_public.pdf');
+  const response=await page.request.get('/assets/Valoria_FC_Dossier_public.pdf');
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('application/pdf');
+  expect((await response.body()).subarray(0,5).toString()).toBe('%PDF-');
+  await page.locator('.organisation-dossier').click();
+  const back=page.getByRole('link',{name:'Retour à l’organisation'});
+  await expect(back.locator('svg')).toHaveAttribute('aria-hidden','true');
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#organisation$/);
+});
