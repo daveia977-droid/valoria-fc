@@ -61,7 +61,7 @@ test('touch: mobile menu, photo rail and ticket remain clickable', async ({ brow
 
 test('the public academic page states the same target without loading the showcase stylesheet', async ({ page }) => {
   await page.goto('/management.html');
-  await expect(page.locator('#actions')).toContainText('à J+60, cible d’au moins 90 % des décisions courantes prises sous 48 h');
+  await expect(page.locator('#actions')).toContainText('à J+60, au moins 90 % des demandes courantes et campagnes budgétées ≤ 300 € traitées sous 48 h');
   await expect(page.locator('#pouvoir')).toContainText('jusqu’à 300 € relève de Messie après avis de Charel');
   expect(await page.locator('style[data-vite-dev-id*="showcase-motion"]').count()).toBe(0);
 });
